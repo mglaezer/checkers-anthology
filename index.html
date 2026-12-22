@@ -86,6 +86,7 @@ function renderIndex(){
   app.innerHTML=h;
 }
 function render(){
+  localStorage.setItem('pos',JSON.stringify({mode,lvl,n:(L()[idx]||DATA[0]).n}));
   if(mode==='i')return renderIndex();
   const d=L()[idx];let h='';
   let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
@@ -100,5 +101,7 @@ function nav(k){
   step=0;shown=false;idx=(idx+k+L().length)%L().length;render();
 }
 let tx=null;addEventListener('touchstart',e=>tx=(mode==='i'||e.target.closest('.scan'))?null:e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)nav(dx<0?1:-1);tx=null;});
+const saved=JSON.parse(localStorage.getItem('pos')||'null');
+if(saved&&!location.hash){lvl=saved.lvl;idx=Math.max(0,L().findIndex(d=>d.n===saved.n));mode=saved.mode;}
 render();
 </script></body></html>
