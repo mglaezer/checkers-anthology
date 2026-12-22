@@ -13,10 +13,8 @@
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
 body{background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 #app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 10px) max(12px,env(safe-area-inset-right))}
-nav{display:flex;gap:6px;padding:8px 0}
-nav button{flex:1;min-height:44px;padding:7px 4px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:15px}
-nav button.on{color:var(--fg);border-color:var(--acc);font-weight:600}
-.head{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 8px}
+.head{display:flex;align-items:baseline;justify-content:space-between;padding:10px 2px 8px}
+.menu{min-width:40px;min-height:32px;margin-right:10px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:15px;vertical-align:3px}
 .num{font-size:22px;font-weight:700}.stars{color:#c8901e;letter-spacing:2px;margin-left:8px}.side{color:var(--mut);font-size:14px}
 svg.board{width:100%;height:auto;display:block;border-radius:6px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
@@ -25,9 +23,8 @@ svg.board{width:100%;height:auto;display:block;border-radius:6px}
 .moves span.cur{background:var(--hl);color:#1d1b18}
 .scan{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.scan small{color:var(--mut);display:block;margin-bottom:4px}
 .scan .z{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px;background:#fff}.scan img{width:100%;height:auto;display:block}.scan .z.big img{width:230%}
-.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:600;margin-top:10px}
-.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;padding:13px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:18px}
-.foot{margin-top:auto;padding-top:10px;display:flex;gap:8px;align-items:center}.foot button{min-width:64px;min-height:48px;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1;padding:5px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:18px}
+.foot{margin-top:auto;padding-top:10px;display:flex;gap:8px;align-items:center}.foot button{min-width:64px;min-height:32px;padding:3px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
 .foot span{flex:1;text-align:center;color:var(--mut);font-size:14px}
 h3{font-size:15px;margin:14px 2px 8px}h3 small{font-weight:400;color:var(--mut);margin-left:4px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
@@ -69,13 +66,13 @@ function play(pos,mv){ // mv: "c3-d4" or "e5:c3:e1"
 }
 const short=m=>m.includes(':')?m.split(':')[0]+':'+m.split(':').pop():m.replace('-','');
 function movesHTML(line,cur,end,blk){let h=blk?'<span class="no">1…</span>':'';const o=blk?1:0;line.forEach((m,i)=>{if((i+o)%2===0)h+='<span class="no">'+((i+o)/2+1)+'.</span>';h+='<span class="mv'+(i===cur?' cur':'')+'">'+short(m)+'</span> ';});return h+(end?'×':'');}
-const head=d=>'<div class="head"><div><span class="num">№ '+d.n+'</span><span class="stars">'+'★'.repeat(d.stars)+'</span></div><div class="side">'+(d.side==='b'?'Black':'White')+' to move</div></div>';
+const head=d=>'<div class="head"><div><button class="menu" onclick="mode=\'i\';render()">☰</button><span class="num">№ '+d.n+'</span><span class="stars">'+'★'.repeat(d.stars)+'</span></div></div>';
 const scan=d=>'<div class="scan"><small>As printed in the book · tap to zoom</small><div class="z" onclick="this.classList.toggle(\'big\')"><img src="a/'+d.n+'.png"></div></div>';
 const warn=d=>d.v===2?'':'<div class="panel warn"><small>The printed answer could not be replayed automatically'+(d.line.length?' past the moves shown':'')+'; read it from the scan. '+(d.seen?'The position was compared with the book’s diagram:':'Compare the position with the book’s diagram:')+'</small><img src="b/'+d.n+'.png"></div>';
-let view='a',mode=(location.hash.match(/[abi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],shown=location.hash.includes('open'),step=location.hash.includes('step')?3:0;
+let mode=(location.hash.match(/[bi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],step=location.hash.includes('step')?3:0;
 const app=document.getElementById('app');
 let lvl=0;const L=()=>lvl?DATA.filter(d=>d.stars===lvl):DATA;
-function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}const i=L().findIndex(d=>d.n>=n);if(i<0){m.textContent='No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;shown=false;step=0;mode=view;render();}
+function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}const i=L().findIndex(d=>d.n>=n);if(i<0){m.textContent='No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;step=0;mode='b';render();}
 function renderIndex(){
   let h='<div class="head" style="padding-top:14px"><div><span class="num">Антология шашечных комбинаций</span></div></div>';
   h+='<form class="jump" onsubmit="goto(+this.n.value);return false"><input name="n" type="number" inputmode="numeric" min="1" max="2750" placeholder="Go to № 1–2750"><button>Go</button></form><div id="msg" class="side" style="min-height:20px;padding:4px 2px"></div>';
@@ -90,22 +87,16 @@ function renderIndex(){
 }
 function render(){
   if(mode==='i')return renderIndex();
-  view=mode;
-  const d=L()[idx];let h='<nav><button style="flex:0 0 44px" onclick="mode=\'i\';render()">☰</button>'+[['a','Reveal'],['b','Play through']].map(([k,t])=>'<button class="'+(k===mode?'on':'')+'" onclick="mode=\''+k+'\';shown=false;step=0;render()">'+t+'</button>').join('')+'</nav>';
-  if(mode==='a'){
-    h+=head(d)+boardSVG(d.pos);
-    h+=shown?'<div class="panel"><div class="moves">'+movesHTML(d.line,-1,d.v===2,d.side==='b')+'</div>'+scan(d)+'</div>'+warn(d):'<button class="btn" onclick="shown=true;render()">Show solution</button>';
-  }else if(mode==='b'){
-    let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
-    h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]]);
-    h+='<div class="row"><button onclick="step=0;render()">⏮</button><button onclick="step=Math.max(0,step-1);render()">◀</button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()">▶</button></div>';
-    h+='<div class="panel"><div class="moves">'+(step?movesHTML(d.line.slice(0,step),step-1,step===d.line.length&&d.v===2,d.side==='b'):'<span class="no">'+(d.line.length?'Tap ▶ to see the first move':'No moves could be replayed; see Reveal for the printed answer')+'</span>')+'</div>'+(step===d.line.length&&d.v<2?scan(d):'')+'</div>'+(step===d.line.length?warn(d):'');
-  }
+  const d=L()[idx];let h='';
+  let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
+  h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]]);
+  h+='<div class="row"><button onclick="step=0;render()">⏮</button><button onclick="step=Math.max(0,step-1);render()">◀</button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()">▶</button></div>';
+  if(step||!d.line.length)h+='<div class="panel"><div class="moves">'+(step?movesHTML(d.line.slice(0,step),step-1,step===d.line.length&&d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+(step===d.line.length&&d.v<2?scan(d):'')+'</div>'+(step===d.line.length?warn(d):'');
   h+='<div class="foot"><button onclick="nav(-1)">‹</button><span>'+(idx+1)+' / '+L().length+(lvl?' · '+'★'.repeat(lvl):'')+'</span><button onclick="nav(1)">›</button></div>';
   app.innerHTML=h;
 }
 function nav(k){
-  shown=false;step=0;idx=(idx+k+L().length)%L().length;render();
+  step=0;idx=(idx+k+L().length)%L().length;render();
 }
 let tx=null;addEventListener('touchstart',e=>tx=(mode==='i'||e.target.closest('.scan'))?null:e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)nav(dx<0?1:-1);tx=null;});
 render();
