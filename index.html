@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <title>Антология шашечных комбинаций</title>
 <style>
-:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#efe3cc;--dk:#a9825a;--hl:#ffd54a}
-@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#d9c9a8;--dk:#8c6a47}}
+:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#efe3cc;--dk:#b28b63;--hl:#ffd54a}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#d9c9a8;--dk:#95734f}}
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
 body{background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 #app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 10px) max(12px,env(safe-area-inset-right))}
@@ -48,7 +48,7 @@ function boardSVG(pos,hl){
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
     s+='<circle cx="'+cx+'" cy="'+(cy+1.5)+'" r="17.5" fill="rgba(0,0,0,.35)"/>';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+(w?'#fbfaf7':'#1c1a18')+'" stroke="'+(w?'#3a342d':'#000')+'" stroke-width="1.6"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.5" fill="none" stroke="'+(w?'#b9b0a4':'#57514a')+'" stroke-width="1.6"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.5" fill="none" stroke="'+(w?'#b9b0a4':'#756e66')+'" stroke-width="1.6"/>';
     if(p===p.toUpperCase())s+='<path transform="translate('+(cx-9)+','+(cy-7)+')" d="M1 12h16l1.5-10-5 4.5L9 0 4.500 6.500-.5 2z" fill="'+(w?'#c8901e':'#f0c04a')+'" stroke="'+(w?'#6b4a08':'#000')+'" stroke-width=".8"/>';
   }
   for(let i=0;i<8;i++){s+='<text x="'+(M/2)+'" y="'+(i*S+S/2+4)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+(8-i)+'</text>';
