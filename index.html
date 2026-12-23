@@ -71,22 +71,33 @@ const scan=d=>'<div class="scan"><small>As printed in the book · tap to zoom</s
 const warn=d=>d.v===2?'':'<div class="panel warn"><small>The printed answer could not be replayed automatically'+(d.line.length?' past the moves shown':'')+'; read it from the scan. '+(d.seen?'The position was compared with the book’s diagram:':'Compare the position with the book’s diagram:')+'</small><img src="b/'+d.n+'.png"></div>';
 let mode=(location.hash.match(/[bi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],step=location.hash.includes('step')?3:0,shown=false;
 const app=document.getElementById('app');
-let lvl=0;const L=()=>lvl?DATA.filter(d=>d.stars===lvl):DATA;
-function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}const i=L().findIndex(d=>d.n>=n);if(i<0){m.textContent='No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;step=0;shown=false;mode='b';render();}
+let lvl=0,shuf=false,seed=Date.now()%1e9,sec=null,lk='',lc;
+// the order comes from a saved seed, so a reload and the back button see the same order
+function L(){const k=[lvl,shuf,seed,sec&&sec.from].join();if(k===lk)return lc;
+  let a=lvl?DATA.filter(d=>d.stars===lvl):DATA;
+  if(shuf){a=sec?a.filter(d=>d.n>=sec.from&&d.n<=sec.to):a.slice();let s=seed;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+  lk=k;lc=a;return a;}
+function setShuf(on,newSeed){const n=(L()[idx]||DATA[0]).n;shuf=on;sec=null;if(newSeed)seed=Date.now()%1e9;idx=newSeed?0:Math.max(0,L().findIndex(d=>d.n===n));render();}
+function openSec(from){if(!shuf)return goto(from);sec=INDEX.flatMap(g=>g.items).find(x=>x.from===from);
+  if(!L().length){document.getElementById('msg').textContent='No '+'★'.repeat(lvl)+' problems in '+sec.t;sec=null;scrollTo(0,0);return;}
+  idx=0;step=0;shown=false;mode='b';render();}
+function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}if(shuf)sec=null;const i=L().findIndex(d=>shuf?d.n===n:d.n>=n);if(i<0){m.textContent=shuf?'№ '+n+' is not a '+'★'.repeat(lvl)+' problem':'No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;step=0;shown=false;mode='b';render();}
 function renderIndex(){
   let h='<div class="head" style="padding-top:14px"><div><span class="num">Антология шашечных комбинаций</span></div></div>';
   h+='<form class="jump" onsubmit="goto(+this.n.value);return false"><input name="n" type="number" inputmode="numeric" min="1" max="2750" placeholder="Go to № 1–2750"><button>Go</button></form><div id="msg" class="side" style="min-height:20px;padding:4px 2px"></div>';
   h+='<div class="lv">'+[[0,'All'],[1,'★'],[2,'★★'],[3,'★★★']].map(([k,t])=>'<button class="'+(k===lvl?'on':'')+'" onclick="lvl='+k+';render()">'+t+'<small>'+(k?DATA.filter(d=>d.stars===k).length:DATA.length)+'</small></button>').join('')+'</div>';
+  h+='<div class="lv" style="margin-top:6px"><button class="'+(shuf?'on':'')+'" style="color:var(--fg);letter-spacing:0" onclick="setShuf(!shuf)">Shuffle'+(shuf?' on':'')+'</button>'+(shuf?'<button style="color:var(--fg);letter-spacing:0" onclick="setShuf(true,1)">New order</button>':'')+'</div>';
   for(const g of INDEX){
     h+='<h3>'+g.g+(g.sub?' <small>'+g.sub+'</small>':'')+'</h3><div class="'+(g.tiles?'tiles':'rows')+'">';
     for(const it of g.items){const live=DATA.some(d=>d.n>=it.from&&d.n<=it.to);
-      h+='<button class="'+(live?'':'off')+'" onclick="goto('+it.from+')"><b>'+it.t+'</b><span>'+(g.tiles?'':'№ ')+it.from+'–'+it.to+'</span><i>'+(it.to-it.from+1)+'</i></button>';}
+      h+='<button class="'+(live?'':'off')+'" onclick="openSec('+it.from+')"><b>'+it.t+'</b><span>'+(g.tiles?'':'№ ')+it.from+'–'+it.to+'</span><i>'+(it.to-it.from+1)+'</i></button>';}
     h+='</div>';
   }
   app.innerHTML=h;
 }
 function render(){
-  localStorage.setItem('pos',JSON.stringify({mode,lvl,n:(L()[idx]||DATA[0]).n}));
+  localStorage.setItem('pos',JSON.stringify({mode,lvl,shuf,seed,sec,n:(L()[idx]||DATA[0]).n}));
   if(mode==='i')return renderIndex();
   const d=L()[idx];let h='';
   let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
@@ -94,7 +105,7 @@ function render(){
   h+='<div class="row"><button onclick="step=0;render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect width="2.5" height="13"/><path d="M10 0v13L3 6.5zM18 0v13l-7-6.500z"/></svg></button><button onclick="step=Math.max(0,step-1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M14 0v13L4 6.500z"/></svg></button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M4 0v13l10-6.500z"/></svg></button><button class="'+(shown?'on':'')+'" style="font-size:15px" onclick="shown=!shown;render()">Reveal</button></div>';
   if(shown)h+='<div class="panel"><div class="moves">'+(d.line.length?movesHTML(d.line,step-1,d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+scan(d)+'</div>'+warn(d);
   else if(step||!d.line.length)h+='<div class="panel"><div class="moves">'+(step?movesHTML(d.line.slice(0,step),step-1,step===d.line.length&&d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+(step===d.line.length&&d.v<2?scan(d):'')+'</div>'+(step===d.line.length?warn(d):'');
-  h+='<div class="foot"><button onclick="nav(-1)">‹</button><span>'+(idx+1)+' / '+L().length+(lvl?' · '+'★'.repeat(lvl):'')+'</span><button onclick="nav(1)">›</button></div>';
+  h+='<div class="foot"><button onclick="nav(-1)">‹</button><span>'+(idx+1)+' / '+L().length+(lvl?' · '+'★'.repeat(lvl):'')+(shuf?' · shuffled'+(sec?' · '+sec.t:''):'')+'</span><button onclick="nav(1)">›</button></div>';
   app.innerHTML=h;
 }
 function nav(k){
@@ -102,6 +113,6 @@ function nav(k){
 }
 let tx=null;addEventListener('touchstart',e=>tx=(mode==='i'||e.target.closest('.scan'))?null:e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)nav(dx<0?1:-1);tx=null;});
 const saved=JSON.parse(localStorage.getItem('pos')||'null');
-if(saved&&!location.hash){lvl=saved.lvl;idx=Math.max(0,L().findIndex(d=>d.n===saved.n));mode=saved.mode;}
+if(saved&&!location.hash){lvl=saved.lvl;shuf=!!saved.shuf;seed=saved.seed||seed;sec=saved.sec||null;idx=Math.max(0,L().findIndex(d=>d.n===saved.n));mode=saved.mode;}
 render();
 </script></body></html>
