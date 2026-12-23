@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <title>Антология шашечных комбинаций</title>
 <style>
-:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#e5d8be;--dk:#c5a479;--hl:#ffd54a}
-@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#e5d8be;--dk:#c5a479}}
+:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#9f9f9f;--dk:#7b8495;--hl:#8fc27f}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#9f9f9f;--dk:#7b8495}}
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
 body{background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 #app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 10px) max(12px,env(safe-area-inset-right))}
@@ -23,7 +23,7 @@ svg.board{width:100%;height:auto;display:block;border-radius:6px}
 .moves span.cur{background:var(--hl);color:#1d1b18}
 .scan{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.scan small{color:var(--mut);display:block;margin-bottom:4px}
 .scan .z{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px;background:#fff}.scan img{width:100%;height:auto;display:block}.scan .z.big img{width:230%}
-.row{display:flex;gap:8px;margin-top:10px}.row button.on{border-color:var(--acc)}.row button{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:18px}
+.row{display:flex;gap:8px;margin-top:10px}.row button.on{border-color:var(--acc)}.row button:disabled{opacity:.4}.row button{flex:1;display:flex;align-items:center;justify-content:center;min-height:36px;padding:5px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:18px}
 .foot{margin-top:auto;padding-top:10px;display:flex;gap:8px;align-items:center}.foot button{min-width:64px;min-height:32px;padding:3px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:16px}
 .foot span{flex:1;text-align:center;color:var(--mut);font-size:14px}
 h3{font-size:15px;margin:14px 2px 8px}h3 small{font-weight:400;color:var(--mut);margin-left:4px}
@@ -40,17 +40,21 @@ button.off{opacity:.55}
 <script>
 const INDEX=[{"g":"Комбинации с финальным ударом","sub":"по полю финального удара","tiles":true,"items":[{"t":"a1","from":1,"to":9,"page":12},{"t":"a3","from":10,"to":69,"page":13},{"t":"a5","from":70,"to":127,"page":21},{"t":"a7","from":128,"to":130,"page":28},{"t":"c1","from":131,"to":186,"page":29},{"t":"c3","from":187,"to":238,"page":36},{"t":"e1","from":239,"to":329,"page":42},{"t":"e3","from":330,"to":372,"page":54},{"t":"e5","from":373,"to":376,"page":59},{"t":"g1","from":377,"to":440,"page":60},{"t":"g3","from":441,"to":483,"page":68},{"t":"g5","from":484,"to":493,"page":73},{"t":"b2","from":494,"to":667,"page":75},{"t":"b4","from":668,"to":782,"page":97},{"t":"b6","from":783,"to":821,"page":112},{"t":"d2","from":822,"to":972,"page":117},{"t":"d4","from":973,"to":1063,"page":135},{"t":"d6","from":1064,"to":1065,"page":147},{"t":"f2","from":1066,"to":1287,"page":147},{"t":"f4","from":1288,"to":1347,"page":175},{"t":"f6","from":1348,"to":1362,"page":183},{"t":"h2","from":1363,"to":1698,"page":185},{"t":"h4","from":1699,"to":2141,"page":228},{"t":"h6","from":2142,"to":2365,"page":286}]},{"g":"Другие разделы","items":[{"t":"Различные финальные удары","from":2366,"to":2569,"page":315},{"t":"Запирание шашек","from":2570,"to":2587,"page":345},{"t":"Цугцванг","from":2588,"to":2601,"page":347},{"t":"Самообложение","from":2602,"to":2638,"page":349},{"t":"Комбинации и контрприемы","from":2639,"to":2750,"page":354}]}];
 const F="abcdefgh";
-function boardSVG(pos,hl){
-  const S=44,M=16,W=S*8+M;let s='<svg class="board" viewBox="0 0 '+W+' '+W+'" xmlns="http://www.w3.org/2000/svg">';
+function boardSVG(pos,hl,mark){
+  const S=44,M=16,W=S*8+M;let s='<svg class="board" viewBox="0 0 '+W+' '+W+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bodyW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4cb80"/><stop offset=".5" stop-color="#dba552"/><stop offset="1" stop-color="#b07a34"/></linearGradient><linearGradient id="upW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dca0"/><stop offset=".5" stop-color="#d6a050"/><stop offset="1" stop-color="#a06e2e"/></linearGradient><linearGradient id="downW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a97a38"/><stop offset=".5" stop-color="#d8a352"/><stop offset="1" stop-color="#ecc983"/></linearGradient><linearGradient id="bodyB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#45444b"/><stop offset=".5" stop-color="#27262c"/><stop offset="1" stop-color="#111015"/></linearGradient><linearGradient id="upB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f8e98"/><stop offset=".5" stop-color="#34333a"/><stop offset="1" stop-color="#111015"/></linearGradient><linearGradient id="downB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#141318"/><stop offset=".5" stop-color="#25242a"/><stop offset="1" stop-color="#56555e"/></linearGradient></defs>';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(hl&&hl.includes(q)?'var(--hl)':dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    s+='<circle cx="'+cx+'" cy="'+(cy+1.5)+'" r="17.5" fill="rgba(0,0,0,.35)"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+(w?'#fbfaf7':'#1c1a18')+'" stroke="'+(w?'#3a342d':'#000')+'" stroke-width="1.6"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.5" fill="none" stroke="'+(w?'#b9b0a4':'#756e66')+'" stroke-width="1.6"/>';
-    if(p===p.toUpperCase())s+='<path transform="translate('+(cx-9)+','+(cy-7)+')" d="M1 12h16l1.5-10-5 4.5L9 0 4.500 6.500-.5 2z" fill="'+(w?'#c8901e':'#f0c04a')+'" stroke="'+(w?'#6b4a08':'#000')+'" stroke-width=".8"/>';
+    const k=w?'W':'B',king=p===p.toUpperCase(),ring=(r,g,sw)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="url(#'+g+k+')" stroke-width="'+sw+'"/>';
+    s+='<ellipse cx="'+(cx+1)+'" cy="'+(cy+2)+'" rx="17.5" ry="17" fill="rgba(0,0,0,.4)"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="url(#body'+k+')"/>'+ring(16.3,'up',1.5);
+    // a raised ring is a light-to-dark stroke with a dark-to-light groove just outside it
+    for(const r of king?[12.5]:[11.500,6])s+=ring(r+1.5,'down',1.1)+ring(r,'up',1.8);
+    if(king)s+='<path transform="translate('+cx+','+cy+')" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#17130e':'#d9a352')+'"/>';
+    else s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.4" fill="url(#up'+k+')"/>';
   }
+  if(mark)s+='<circle cx="'+(M+F.indexOf(mark[0])*S+S/2)+'" cy="'+((8-mark[1])*S+S/2)+'" r="20" fill="none" stroke="#fff" stroke-width="2.5"/>';
   for(let i=0;i<8;i++){s+='<text x="'+(M/2)+'" y="'+(i*S+S/2+4)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+(8-i)+'</text>';
     s+='<text x="'+(M+i*S+S/2)+'" y="'+(S*8+12)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+F[i]+'</text>';}
   return s+'</svg>';
@@ -69,7 +73,8 @@ function movesHTML(line,cur,end,blk){let h=blk?'<span class="no">1…</span>':''
 const head=d=>'<div class="head"><div><button class="menu" onclick="mode=\'i\';render()">☰</button><span class="num">№ '+d.n+'</span><span class="stars">'+'★'.repeat(d.stars)+'</span></div></div>';
 const scan=d=>'<div class="scan"><small>As printed in the book · tap to zoom</small><div class="z" onclick="this.classList.toggle(\'big\')"><img src="a/'+d.n+'.png"></div></div>';
 const warn=d=>d.v===2?'':'<div class="panel warn"><small>The printed answer could not be replayed automatically'+(d.line.length?' past the moves shown':'')+'; read it from the scan. '+(d.seen?'The position was compared with the book’s diagram:':'Compare the position with the book’s diagram:')+'</small><img src="b/'+d.n+'.png"></div>';
-let mode=(location.hash.match(/[bi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],step=location.hash.includes('step')?3:0,shown=false;
+let mode=(location.hash.match(/[bi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],step=location.hash.includes('step')?3:0,shown=false,hint=false;
+const strikeSq=n=>(INDEX[0].items.find(x=>n>=x.from&&n<=x.to)||{}).t;
 const app=document.getElementById('app');
 let lvl=0,shuf=false,seed=Date.now()%1e9,sec=null,lk='',lc;
 // the order comes from a saved seed, so a reload and the back button see the same order
@@ -79,11 +84,11 @@ function L(){const k=[lvl,shuf,seed,sec&&sec.from].join();if(k===lk)return lc;
     for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
   lk=k;lc=a;return a;}
 function setShuf(on,newSeed){const n=(L()[idx]||DATA[0]).n;shuf=on;sec=null;if(newSeed)seed=Date.now()%1e9;idx=on?0:Math.max(0,L().findIndex(d=>d.n===n));render();}
-function openAll(){if(sec){sec=null;idx=0;}step=0;shown=false;mode='b';render();}
+function openAll(){if(sec){sec=null;idx=0;}step=0;shown=false,hint=false;mode='b';render();}
 function openSec(from){if(!shuf)return goto(from);sec=INDEX.flatMap(g=>g.items).find(x=>x.from===from);
   if(!L().length){document.getElementById('msg').textContent='No '+'★'.repeat(lvl)+' problems in '+sec.t;sec=null;scrollTo(0,0);return;}
-  idx=0;step=0;shown=false;mode='b';render();}
-function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}if(shuf)sec=null;const i=L().findIndex(d=>shuf?d.n===n:d.n>=n);if(i<0){m.textContent=shuf?'№ '+n+' is not a '+'★'.repeat(lvl)+' problem':'No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;step=0;shown=false;mode='b';render();}
+  idx=0;step=0;shown=false,hint=false;mode='b';render();}
+function goto(n){const last=DATA[DATA.length-1].n,m=document.getElementById('msg');if(!(n>=DATA[0].n&&n<=last)){m.textContent='Enter a number from '+DATA[0].n+' to '+last;return;}if(shuf)sec=null;const i=L().findIndex(d=>shuf?d.n===n:d.n>=n);if(i<0){m.textContent=shuf?'№ '+n+' is not a '+'★'.repeat(lvl)+' problem':'No '+'★'.repeat(lvl)+' problems from № '+n+' on';return;}idx=i;step=0;shown=false,hint=false;mode='b';render();}
 function renderIndex(){
   let h='<div class="head" style="padding-top:14px"><div><span class="num">Антология шашечных комбинаций</span></div></div>';
   h+='<form class="jump" onsubmit="goto(+this.n.value);return false"><input name="n" type="number" inputmode="numeric" min="1" max="2750" placeholder="Go to № 1–2750"><button>Go</button></form><div id="msg" class="side" style="min-height:20px;padding:4px 2px"></div>';
@@ -103,15 +108,16 @@ function render(){
   if(mode==='i')return renderIndex();
   const d=L()[idx];let h='';
   let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
-  h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]]);
-  h+='<div class="row"><button onclick="step=0;render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect width="2.5" height="13"/><path d="M10 0v13L3 6.5zM18 0v13l-7-6.500z"/></svg></button><button onclick="step=Math.max(0,step-1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M14 0v13L4 6.500z"/></svg></button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M4 0v13l10-6.500z"/></svg></button><button class="'+(shown?'on':'')+'" style="font-size:15px" onclick="shown=!shown;render()">Reveal</button></div>';
+  const sq=strikeSq(d.n);
+  h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]],hint&&sq);
+  h+='<div class="row"><button onclick="step=0;render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect width="2.5" height="13"/><path d="M10 0v13L3 6.5zM18 0v13l-7-6.500z"/></svg></button><button onclick="step=Math.max(0,step-1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M14 0v13L4 6.500z"/></svg></button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M4 0v13l10-6.500z"/></svg></button><button class="'+(hint?'on':'')+'" '+(sq?'':'disabled ')+'style="font-size:15px" onclick="hint=!hint;render()">Hint</button><button class="'+(shown?'on':'')+'" style="font-size:15px" onclick="shown=!shown;render()">Reveal</button></div>';
   if(shown)h+='<div class="panel"><div class="moves">'+(d.line.length?movesHTML(d.line,step-1,d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+scan(d)+'</div>'+warn(d);
   else if(step||!d.line.length)h+='<div class="panel"><div class="moves">'+(step?movesHTML(d.line.slice(0,step),step-1,step===d.line.length&&d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+(step===d.line.length&&d.v<2?scan(d):'')+'</div>'+(step===d.line.length?warn(d):'');
   h+='<div class="foot"><button onclick="nav(-1)">‹</button><span>'+(idx+1)+' / '+L().length+(lvl?' · '+'★'.repeat(lvl):'')+(shuf?' · shuffled'+(sec?' · '+sec.t:''):'')+'</span><button onclick="nav(1)">›</button></div>';
   app.innerHTML=h;
 }
 function nav(k){
-  step=0;shown=false;idx=(idx+k+L().length)%L().length;render();
+  step=0;shown=false,hint=false;idx=(idx+k+L().length)%L().length;render();
 }
 let tx=null;addEventListener('touchstart',e=>tx=(mode==='i'||e.target.closest('.scan'))?null:e.touches[0].clientX);addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)nav(dx<0?1:-1);tx=null;});
 const saved=JSON.parse(localStorage.getItem('pos')||'null');
