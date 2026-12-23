@@ -12,6 +12,8 @@ MASTER = re.compile(
     r"|(?P<wnum>(?<!\d)(?P<wn>\d{1,2})\s?\.)")
 
 def parse(text):
+    # OCR reads the Cyrillic "К" inside a name as "l(" or "I("; that bracket never closes and would swallow the whole answer
+    text = re.sub(r"(?<=[A-Za-z])\((?=[A-Za-z]{2})", "", text)
     t = E.strip_parens(E.normalise(text))
     t = re.sub(r"(?<![A-Za-z])([a-h])M(?![A-Za-z])", r"\1b4", t)
     t = re.sub(r"(:\s?)M(?![A-Za-z])", r"\1b4", t)
