@@ -14,7 +14,7 @@ def simple(f):
         elif v[1] > 0.1 or v[3] - v[2] > 0.33: pos[s] = "w"
     return pos
 
-import solve
+import solve, fuzzy
 def check(pos, moves):
     r = solve.replay(pos, moves); r["pos"] = pos
     if r["ok"]: r["proven"] = solve.proven(pos, r["line"], r["side"])
@@ -30,6 +30,27 @@ PR = np.load(work + "/probs.npy") if os.path.exists(work + "/probs.npy") and "--
 OV = json.load(open(work + "/overrides.json")) if os.path.exists(work + "/overrides.json") else {"pos": {}, "seen": []}
 SEEN = set(OV["seen"])
 REOCR = json.load(open(work + "/reocr.json")) if os.path.exists(work + "/reocr.json") else {}
+# what rescan.py read in a second, sharper scan for the problems that did not replay
+RESCAN = json.load(open(work + "/rescan.json")) if os.path.exists(work + "/rescan.json") else {}
+# main lines a reviewer read from the scan where no OCR reading replays, with the book's misprints corrected so that the line is legal
+FIX = json.load(open(work + "/answers_fix.json")) if os.path.exists(work + "/answers_fix.json") else {}
+
+def reviewed(n, pos):
+    for s, c in (OV["pos"].get(str(n)) or {}).items():
+        if c: pos[s] = c
+        else: pos.pop(s, None)
+    return pos
+
+def lenient(i, b, texts):
+    """The strict replay gave up: let the engine pick, ply by ply, the legal move nearest to the print (fuzzy.py)."""
+    # a reading that lost its last printed line would pass as a whole answer; the longest numbering among the readings says how many moves there are
+    need = max(fuzzy.numbered(t) for t in texts)
+    pos = reviewed(b["n"], {s: CLS[c] for s, c in zip(SQ, PR[i].argmax(axis=1)) if c})
+    for t in texts:
+        f = fuzzy.replay(pos, t)
+        if f and (len(f["line"]) + 1) // 2 >= need:
+            return {"ok": True, "line": f["line"], "at": len(f["line"]), "of": len(f["line"]), "why": "", "side": "w", "guessed": 0, "skipped": 0, "pos": pos,
+                    "proven": solve.proven(pos, f["line"], "w"), "seen": b["n"] in SEEN, "conf": round(float(PR[i].max(axis=1).min()), 3), "fuzzy": f["cost"]}
 
 def learned(i, b, moves):
     p = PR[i]; best_c = p.argmax(axis=1)
@@ -63,13 +84,23 @@ def learned(i, b, moves):
 
 def one(ib):
     i, b = ib
-    text = A.get(str(b["n"]), {}).get("text", "")
+    text = FIX.get(str(b["n"])) or A.get(str(b["n"]), {}).get("text", "")
     moves = solve.parse(text)
     if PR is not None:
         r = learned(i, b, moves)
-        if not r["ok"] and str(b["n"]) in REOCR:      # a second OCR reading of the same printed answer
-            t = learned(i, b, solve.parse(REOCR[str(b["n"])]))
+        again = ([REOCR[str(b["n"])]] if str(b["n"]) in REOCR else []) + RESCAN.get(str(b["n"]), {}).get("texts", [])
+        for t2 in again:      # other OCR readings of the same printed answer
+            if r["ok"]: break
+            t = learned(i, b, solve.parse(t2))
             if t["ok"]: r = t; r["reocr"] = True
+        pos2 = RESCAN.get(str(b["n"]), {}).get("pos")
+        for t2 in [text] + again if pos2 else []:      # the diagram as the second scan shows it
+            if r["ok"]: break
+            t = check(reviewed(b["n"], dict(pos2)), solve.parse(t2))
+            if t["ok"]: r = t; r["seen"] = b["n"] in SEEN; r["conf"] = 0; r["rescan"] = True
+        if not r["ok"]:
+            t = lenient(i, b, [text] + again)
+            if t: r = t
         r["n"] = b["n"]; return r
     pos = simple(b["feats"])
     r = check(pos, moves)
