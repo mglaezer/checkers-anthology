@@ -46,7 +46,7 @@ function boardSVG(pos,hl,mark){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(hl&&hl.includes(q)?'var(--hl)':dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    s+='<ellipse cx="'+(cx+1)+'" cy="'+(cy+2)+'" rx="16.5" ry="16" fill="rgba(0,0,0,.35)"/>';
+    s+='<circle cx="'+(cx+.8)+'" cy="'+(cy+1.6)+'" r="16.3" fill="rgba(0,0,0,.3)"/>';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.1" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
     if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.74)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
