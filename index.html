@@ -46,10 +46,10 @@ function boardSVG(pos,hl,mark){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(hl&&hl.includes(q)?'var(--hl)':dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    s+='<ellipse cx="'+(cx+1)+'" cy="'+(cy+2)+'" rx="17.5" ry="17" fill="rgba(0,0,0,.35)"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.8" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
-    if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.78)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
+    s+='<ellipse cx="'+(cx+1)+'" cy="'+(cy+2)+'" rx="16.5" ry="16" fill="rgba(0,0,0,.35)"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.1" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
+    if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.74)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
   }
   if(mark)s+='<circle cx="'+(M+F.indexOf(mark[0])*S+S/2)+'" cy="'+((8-mark[1])*S+S/2)+'" r="20" fill="none" stroke="#fff" stroke-width="2.5"/>';
   for(let i=0;i<8;i++){s+='<text x="'+(M/2)+'" y="'+(i*S+S/2+4)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+(8-i)+'</text>';
@@ -71,7 +71,9 @@ const head=d=>'<div class="head"><div><button class="menu" onclick="mode=\'i\';r
 const scan=d=>'<div class="scan"><small>As printed in the book · tap to zoom</small><div class="z" onclick="this.classList.toggle(\'big\')"><img src="a/'+d.n+'.png"></div></div>';
 const warn=d=>d.v===2?'':'<div class="panel warn"><small>The printed answer could not be replayed automatically'+(d.line.length?' past the moves shown':'')+'; read it from the scan. '+(d.seen?'The position was compared with the book’s diagram:':'Compare the position with the book’s diagram:')+'</small><img src="b/'+d.n+'.png"></div>';
 let mode=(location.hash.match(/[bi]/)||['i'])[0],idx=+(location.hash.match(/\d+/)||[0])[0],step=location.hash.includes('step')?3:0,shown=false,hint=false;
-const strikeSq=n=>(INDEX[0].items.find(x=>n>=x.from&&n<=x.to)||{}).t;
+// "Различные финальные удары" (2366-2569) has no section square, so the start of White's last capture stands in; later chapters do not end with a White strike
+const strikeSq=d=>{const s=INDEX[0].items.find(x=>d.n>=x.from&&d.n<=x.to);if(s)return s.t;if(d.n>2569||d.v!==2)return;
+  for(let i=d.line.length-1;i>=0;i--)if(i%2===(d.side==='b'?1:0)&&d.line[i].includes(':'))return d.line[i].slice(0,2);};
 const app=document.getElementById('app');
 let lvl=0,shuf=false,seed=Date.now()%1e9,sec=null,lk='',lc;
 // the order comes from a saved seed, so a reload and the back button see the same order
@@ -105,7 +107,7 @@ function render(){
   if(mode==='i')return renderIndex();
   const d=L()[idx];let h='';
   let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
-  const sq=strikeSq(d.n);
+  const sq=strikeSq(d);
   h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]],hint&&sq);
   h+='<div class="row"><button onclick="step=0;render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect width="2.5" height="13"/><path d="M10 0v13L3 6.5zM18 0v13l-7-6.500z"/></svg></button><button onclick="step=Math.max(0,step-1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M14 0v13L4 6.500z"/></svg></button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M4 0v13l10-6.500z"/></svg></button><button class="'+(hint?'on':'')+'" '+(sq?'':'disabled ')+'style="font-size:15px" onclick="hint=!hint;render()">Hint</button><button class="'+(shown?'on':'')+'" style="font-size:15px" onclick="shown=!shown;render()">Reveal</button></div>';
   if(shown)h+='<div class="panel"><div class="moves">'+(d.line.length?movesHTML(d.line,step-1,d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+scan(d)+'</div>'+warn(d);
