@@ -47,9 +47,9 @@ function boardSVG(pos,hl,mark){
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(hl&&hl.includes(q)?'var(--hl)':dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
     s+='<ellipse cx="'+(cx+1)+'" cy="'+(cy+2)+'" rx="17.5" ry="17" fill="rgba(0,0,0,.35)"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+(w?'#e2ad5e':'#2b2a30')+'" stroke="'+(w?'#9a6a2c':'#0c0b10')+'" stroke-width="1.2"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.8" fill="none" stroke="'+(w?'#b98540':'#5b5a63')+'" stroke-width="1.2"/>';
-    if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.78)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#e2ad5e')+'"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="17" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.8" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
+    if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.78)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
   }
   if(mark)s+='<circle cx="'+(M+F.indexOf(mark[0])*S+S/2)+'" cy="'+((8-mark[1])*S+S/2)+'" r="20" fill="none" stroke="#fff" stroke-width="2.5"/>';
   for(let i=0;i<8;i++){s+='<text x="'+(M/2)+'" y="'+(i*S+S/2+4)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+(8-i)+'</text>';
