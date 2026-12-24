@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <title>Антология шашечных комбинаций</title>
 <style>
-:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#9f9f9f;--dk:#80858d;--hl:#8fc27f}
+:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#9f9f9f;--dk:#80858d;}
 @media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#9f9f9f;--dk:#80858d}}
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
 body{background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
@@ -40,16 +40,22 @@ button.off{opacity:.55}
 <script>
 const INDEX=[{"g":"Комбинации с финальным ударом","sub":"по полю финального удара","tiles":true,"items":[{"t":"a1","from":1,"to":9,"page":12},{"t":"a3","from":10,"to":69,"page":13},{"t":"a5","from":70,"to":127,"page":21},{"t":"a7","from":128,"to":130,"page":28},{"t":"c1","from":131,"to":186,"page":29},{"t":"c3","from":187,"to":238,"page":36},{"t":"e1","from":239,"to":329,"page":42},{"t":"e3","from":330,"to":372,"page":54},{"t":"e5","from":373,"to":376,"page":59},{"t":"g1","from":377,"to":440,"page":60},{"t":"g3","from":441,"to":483,"page":68},{"t":"g5","from":484,"to":493,"page":73},{"t":"b2","from":494,"to":667,"page":75},{"t":"b4","from":668,"to":782,"page":97},{"t":"b6","from":783,"to":821,"page":112},{"t":"d2","from":822,"to":972,"page":117},{"t":"d4","from":973,"to":1063,"page":135},{"t":"d6","from":1064,"to":1065,"page":147},{"t":"f2","from":1066,"to":1287,"page":147},{"t":"f4","from":1288,"to":1347,"page":175},{"t":"f6","from":1348,"to":1362,"page":183},{"t":"h2","from":1363,"to":1698,"page":185},{"t":"h4","from":1699,"to":2141,"page":228},{"t":"h6","from":2142,"to":2365,"page":286}]},{"g":"Другие разделы","items":[{"t":"Различные финальные удары","from":2366,"to":2569,"page":315},{"t":"Запирание шашек","from":2570,"to":2587,"page":345},{"t":"Цугцванг","from":2588,"to":2601,"page":347},{"t":"Самообложение","from":2602,"to":2638,"page":349},{"t":"Комбинации и контрприемы","from":2639,"to":2750,"page":354}]}];
 const F="abcdefgh";
-function boardSVG(pos,hl,mark){
+function boardSVG(pos,path,mark){
   const S=44,M=16,W=S*8+M;let s='<svg class="board" viewBox="0 0 '+W+' '+W+'" xmlns="http://www.w3.org/2000/svg">';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
-    s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(hl&&hl.includes(q)?'var(--hl)':dark?'var(--dk)':'var(--lt)')+'"/>';
+    s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
     s+='<circle cx="'+(cx+.8)+'" cy="'+(cy+1.6)+'" r="16.3" fill="rgba(0,0,0,.3)"/>';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
     s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.1" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
     if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.74)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
+  }
+  if(path){
+    const P=path.map(q=>[M+F.indexOf(q[0])*S+S/2,(8-q[1])*S+S/2]),[ax,ay]=P[P.length-2],[bx,by]=P[P.length-1],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
+    // the tip stops at the edge of the moved piece so the arrow does not cover it
+    const tx=bx-ux*18,ty=by-uy*18,hx=tx-ux*10,hy=ty-uy*10;P[P.length-1]=[hx,hy];
+    s+='<g fill="#fff" stroke="#fff" opacity=".9"><polyline points="'+P.map(p=>p.join(',')).join(' ')+'" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polygon stroke="none" points="'+tx+','+ty+' '+(hx-uy*6.5)+','+(hy+ux*6.5)+' '+(hx+uy*6.5)+','+(hy-ux*6.5)+'"/></g>';
   }
   if(mark)s+='<circle cx="'+(M+F.indexOf(mark[0])*S+S/2)+'" cy="'+((8-mark[1])*S+S/2)+'" r="20" fill="none" stroke="#fff" stroke-width="2.5"/>';
   for(let i=0;i<8;i++){s+='<text x="'+(M/2)+'" y="'+(i*S+S/2+4)+'" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">'+(8-i)+'</text>';
@@ -108,7 +114,7 @@ function render(){
   const d=L()[idx];let h='';
   let pos=d.pos,last=null;for(let i=0;i<step;i++){pos=play(pos,d.line[i]);last=d.line[i].split(/[-:]/);}
   const sq=strikeSq(d);
-  h+=head(d)+boardSVG(pos,last&&[last[0],last[last.length-1]],hint&&sq);
+  h+=head(d)+boardSVG(pos,last,hint&&sq);
   h+='<div class="row"><button onclick="step=0;render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect width="2.5" height="13"/><path d="M10 0v13L3 6.5zM18 0v13l-7-6.500z"/></svg></button><button onclick="step=Math.max(0,step-1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M14 0v13L4 6.500z"/></svg></button><button onclick="step=Math.min(L()[idx].line.length,step+1);render()"><svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><path d="M4 0v13l10-6.500z"/></svg></button><button class="'+(hint?'on':'')+'" '+(sq?'':'disabled ')+'style="font-size:15px" onclick="hint=!hint;render()">Hint</button><button class="'+(shown?'on':'')+'" style="font-size:15px" onclick="shown=!shown;render()">Reveal</button></div>';
   if(shown)h+='<div class="panel"><div class="moves">'+(d.line.length?movesHTML(d.line,step-1,d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+scan(d)+'</div>'+warn(d);
   else if(step||!d.line.length)h+='<div class="panel"><div class="moves">'+(step?movesHTML(d.line.slice(0,step),step-1,step===d.line.length&&d.v===2,d.side==='b'):'<span class="no">No moves could be replayed</span>')+'</div>'+(step===d.line.length&&d.v<2?scan(d):'')+'</div>'+(step===d.line.length?warn(d):'');
