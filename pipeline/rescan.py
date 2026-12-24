@@ -117,9 +117,12 @@ def squares(todo, pool):
 
 if __name__ == "__main__":
     os.makedirs(out, exist_ok=True)
-    todo = [n for n, r in V.items() if not r["ok"]]
+    old = json.load(open(work + "/rescan.json")) if os.path.exists(work + "/rescan.json") else {}
+    todo = [n for n, r in V.items() if (not r["ok"] or r.get("short")) and str(n) not in old]
     with Pool(8) as p:
         p.map(register, sorted({s[0] for n in todo for s in A[n]["segs"]} | {b["page"] for b in B}))
         texts = dict(p.map(answer, todo)); pos = squares(set(todo), p)
-    json.dump({n: {"texts": texts[n], "pos": pos.get(n)} for n in todo}, open(work + "/rescan.json", "w"), ensure_ascii=False)
+    # problems read on an earlier run now replay, so they are no longer in todo; their readings must stay
+    old.update({str(n): {"texts": texts[n], "pos": pos.get(n)} for n in todo})
+    json.dump(old, open(work + "/rescan.json", "w"), ensure_ascii=False)
     print("problems read again", len(todo), "answers", sum(1 for n in todo if texts[n]), "diagrams", len(pos))

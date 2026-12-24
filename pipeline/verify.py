@@ -84,23 +84,28 @@ def learned(i, b, moves):
 
 def one(ib):
     i, b = ib
-    text = FIX.get(str(b["n"])) or A.get(str(b["n"]), {}).get("text", "")
+    fixed = FIX.get(str(b["n"]))
+    text = fixed or A.get(str(b["n"]), {}).get("text", "")
     moves = solve.parse(text)
     if PR is not None:
-        r = learned(i, b, moves)
-        again = ([REOCR[str(b["n"])]] if str(b["n"]) in REOCR else []) + RESCAN.get(str(b["n"]), {}).get("texts", [])
-        for t2 in again:      # other OCR readings of the same printed answer
-            if r["ok"]: break
-            t = learned(i, b, solve.parse(t2))
-            if t["ok"]: r = t; r["reocr"] = True
+        # other OCR readings of the same printed answer
+        again = [] if fixed else ([REOCR[str(b["n"])]] if str(b["n"]) in REOCR else []) + RESCAN.get(str(b["n"]), {}).get("texts", [])
         pos2 = RESCAN.get(str(b["n"]), {}).get("pos")
-        for t2 in [text] + again if pos2 else []:      # the diagram as the second scan shows it
-            if r["ok"]: break
-            t = check(reviewed(b["n"], dict(pos2)), solve.parse(t2))
-            if t["ok"]: r = t; r["seen"] = b["n"] in SEEN; r["conf"] = 0; r["rescan"] = True
-        if not r["ok"]:
-            t = lenient(i, b, [text] + again)
-            if t: r = t
+        # a reading that lost moves can still replay to its end, so a line counts as whole only when it has as many moves as the longest numbering among the readings
+        need = max(fuzzy.numbered(t) for t in [text] + again)
+        def tries():
+            yield learned(i, b, moves), {}
+            for t2 in again: yield learned(i, b, solve.parse(t2)), {"reocr": True}
+            for t2 in [text] + again if pos2 else []:      # the diagram as the second scan shows it
+                yield check(reviewed(b["n"], dict(pos2)), solve.parse(t2)), {"seen": b["n"] in SEEN, "conf": 0, "rescan": True}
+        first = r = None
+        for t, tag in tries():
+            first = first or t
+            if not t["ok"]: continue
+            t.update(tag)
+            if (len(t["line"]) + (t["side"] == "w")) // 2 >= need: r = t; break
+            r = r or dict(t, short=True)
+        if r is None or r.get("short"): r = lenient(i, b, [text] + again) or r or first
         r["n"] = b["n"]; return r
     pos = simple(b["feats"])
     r = check(pos, moves)
