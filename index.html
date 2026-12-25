@@ -46,7 +46,7 @@ function boardSVG(pos,path,mark){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    const king=p===p.toUpperCase(),rx=15.5,ry=10.2,t=6.3,fill=w?'#f3f1ea':'#1d1c20',line=w?'#1b1a1e':'#b5b3ad';
+    const king=p===p.toUpperCase(),rx=15.5,ry=10.2,t=6.3,fill=w?'#ebe8e0':'#1d1c20',line=w?'#1b1a1e':'#b5b3ad';
     // a king is two stacked discs, so the lower one is drawn first
     for(let k=king?1:0;k>=0;k--){
       const ty=cy-(king?t:t/2)+k*t,x0=cx-rx,x1=cx+rx;
