@@ -54,6 +54,8 @@ function boardSVG(pos,path,mark){
       s+='<ellipse cx="'+cx+'" cy="'+ty+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="#1b1a1e" stroke-width="1.2"/>';
       // on a black king the dark discs merge, so a second light line marks where the upper disc ends
       if(!w)for(const dy of king&&!k?[0,t]:[0])s+='<path d="M'+x0+' '+(ty+dy)+'A'+rx+' '+ry+' 0 0 0 '+x1+' '+(ty+dy)+'" fill="none" stroke="'+line+'" stroke-width="1"/>';
+      // the light line would stop abruptly at the widest point, so it tapers off a little way up the top edge
+      if(!w&&!k){const ax=rx*.82,ay=ry*.57;for(const d of[-1,1])s+='<path d="M'+(cx+d*(rx+.5))+' '+ty+'A'+rx+' '+ry+' 0 0 '+(d<0?1:0)+' '+(cx+d*ax)+' '+(ty-ay)+'A'+rx+' '+ry+' 0 0 '+(d<0?0:1)+' '+(cx+d*(rx-.5))+' '+ty+'z" fill="'+line+'"/>';}
     }
   }
   if(path){
