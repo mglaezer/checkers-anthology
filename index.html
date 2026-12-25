@@ -55,7 +55,11 @@ function boardSVG(pos,path,mark){
       // on a black king the dark discs merge, so a second light line marks where the upper disc ends
       if(!w)for(const dy of king&&!k?[0,t]:[0])s+='<path d="M'+x0+' '+(ty+dy)+'A'+rx+' '+ry+' 0 0 0 '+x1+' '+(ty+dy)+'" fill="none" stroke="'+line+'" stroke-width="1"/>';
       // the light line would stop abruptly at the widest point, so it tapers off a little way up the top edge
-      if(!w&&!k){const ax=rx*.82,ay=ry*.57;for(const d of[-1,1])s+='<path d="M'+(cx+d*(rx+.5))+' '+ty+'A'+rx+' '+ry+' 0 0 '+(d<0?1:0)+' '+(cx+d*ax)+' '+(ty-ay)+'A'+rx+' '+ry+' 0 0 '+(d<0?0:1)+' '+(cx+d*(rx-.5))+' '+ty+'z" fill="'+line+'"/>';}
+      if(!w&&!k)for(const d of[-1,1]){
+        const pt=(i,h)=>(cx+d*(rx+h)*Math.cos(i*.05)).toFixed(2)+' '+(ty-(ry+h)*Math.sin(i*.05)).toFixed(2);
+        let o='',n='';for(let i=0;i<6;i++){const h=.5-i*.1;o+=' '+pt(i,h);n=' '+pt(i,-h)+n;}
+        s+='<path d="M'+o+n+'z" fill="'+line+'"/>';
+      }
     }
   }
   if(path){
