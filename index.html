@@ -46,10 +46,15 @@ function boardSVG(pos,path,mark){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    s+='<circle cx="'+(cx+.8)+'" cy="'+(cy+1.6)+'" r="16.3" fill="rgba(0,0,0,.3)"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="16" fill="'+(w?'#dbb172':'#2b2a30')+'" stroke="'+(w?'#937040':'#0c0b10')+'" stroke-width="1.2"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="11.1" fill="none" stroke="'+(w?'#b48c56':'#5b5a63')+'" stroke-width="1.2"/>';
-    if(p===p.toUpperCase())s+='<path transform="translate('+cx+','+cy+') scale(.74)" d="M-7.500 2v-8l3.500 3.500 4-5 4 5 3.500-3.500v8zM-7.500 4h15v3h-15z" fill="'+(w?'#3a2608':'#dbb172')+'"/>';
+    const king=p===p.toUpperCase(),rx=15.5,ry=10.2,t=6.3,fill=w?'#f3f1ea':'#1d1c20',line=w?'#1b1a1e':'#b5b3ad';
+    // a king is two stacked discs, so the lower one is drawn first
+    for(let k=king?1:0;k>=0;k--){
+      const ty=cy-(king?t:t/2)+k*t,x0=cx-rx,x1=cx+rx;
+      s+='<path d="M'+x0+' '+ty+'v'+t+'A'+rx+' '+ry+' 0 0 0 '+x1+' '+(ty+t)+'v'+(-t)+'z" fill="'+fill+'" stroke="#1b1a1e" stroke-width="1.2" stroke-linejoin="round"/>';
+      s+='<ellipse cx="'+cx+'" cy="'+ty+'" rx="'+rx+'" ry="'+ry+'" fill="'+fill+'" stroke="#1b1a1e" stroke-width="1.2"/>';
+      // on a black king the dark discs merge, so a second light line marks where the upper disc ends
+      if(!w)for(const dy of king&&!k?[0,t]:[0])s+='<path d="M'+x0+' '+(ty+dy)+'A'+rx+' '+ry+' 0 0 0 '+x1+' '+(ty+dy)+'" fill="none" stroke="'+line+'" stroke-width="1"/>';
+    }
   }
   if(path){
     const P=path.map(q=>[M+F.indexOf(q[0])*S+S/2,(8-q[1])*S+S/2]),[ax,ay]=P[P.length-2],[bx,by]=P[P.length-1],len=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/len,uy=(by-ay)/len;
