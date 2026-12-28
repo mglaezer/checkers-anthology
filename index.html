@@ -8,8 +8,8 @@
 <meta name="theme-color" content="#161514" media="(prefers-color-scheme: dark)">
 <title>Антология шашечных комбинаций</title>
 <style>
-:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#a7a7a7;--dk:#888d95;}
-@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#a7a7a7;--dk:#888d95}}
+:root{--bg:#f6f3ee;--fg:#1d1b18;--mut:#77706a;--card:#fff;--line:#e2dcd3;--acc:#2f6f4f;--lt:#bbbbbb;--dk:#9ca1a9;}
+@media(prefers-color-scheme:dark){:root{--bg:#161514;--fg:#eeeae4;--mut:#9a938b;--card:#22201e;--line:#34302c;--acc:#6fbf95;--lt:#bbbbbb;--dk:#9ca1a9}}
 *{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden}button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;font-family:inherit}
 body{background:var(--bg);color:var(--fg);font:16px/1.35 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 #app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 10px) max(12px,env(safe-area-inset-right))}
@@ -46,7 +46,7 @@ function boardSVG(pos,path,mark){
     const rank=8-r,q=F[c]+rank,dark=(c+rank-1)%2===0,x=M+c*S,y=r*S;
     s+='<rect x="'+x+'" y="'+y+'" width="'+S+'" height="'+S+'" fill="'+(dark?'var(--dk)':'var(--lt)')+'"/>';
     const p=pos[q];if(!p)continue;const w=p.toLowerCase()==='w',cx=x+S/2,cy=y+S/2;
-    const king=p===p.toUpperCase(),rx=13.5,ry=8.9,t=5.5,fill=w?'#ebe8e0':'#1d1c20',line=w?'#1b1a1e':'#b5b3ad';
+    const king=p===p.toUpperCase(),rx=13.5,ry=8.9,t=5.5,fill=w?'#ffffff':'#1d1c20',line=w?'#1b1a1e':'#b5b3ad';
     // a king is two stacked discs, so the lower one is drawn first
     for(let k=king?1:0;k>=0;k--){
       const ty=cy-(king?t:t/2)+k*t,x0=cx-rx,x1=cx+rx;
